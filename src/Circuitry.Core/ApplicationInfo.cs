@@ -7,7 +7,7 @@ public static class ApplicationInfo
 {
     public const string Name = "Circuitry";
     public const string Tagline = "Design. Connect. Simulate.";
-    public const string Status = "Phase 1 - Project foundation (in development)";
+    public const string Status = "Phase 2 - Digital logic engine (in development)";
 
     // The SDK can append a source revision after '+'. Keep the prerelease label.
     public static string Version { get; } = typeof(ApplicationInfo).Assembly

@@ -1,11 +1,11 @@
 # Development roadmap
 
-Phase 1 is the current scope. Each later phase requires explicit approval. The milestones below are proposals that can be revised or split to match course priorities and implementation findings. They do not promise hardware support or delivery dates.
+Phase 1 is complete. Phase 2 is the current scope. Phases 3 through 10 are proposals. Each later phase requires explicit approval and can be revised or split to match course priorities and implementation findings. The roadmap makes no promises about hardware support or delivery dates.
 
-| Phase | Proposed outcome | Evidence to look for |
+| Phase | Scope | Evidence to look for |
 | --- | --- | --- |
 | 1 · Project foundation | Three .NET projects, shared settings, metadata CLI, xUnit tests, documentation and CI configuration. | Restore and build the solution, run tests and verify CLI output and exit codes. |
-| 2 · Digital logic engine | Begin with two-state combinational operations independent of any UI. | Check each allowed input combination against an independently written truth table. |
+| 2 · Digital logic engine | Evaluate eight ideal gates and generate per-gate tables in Core. Expose these operations through the CLI. | Check all 28 allowed combinations against independent reference rows, reject invalid inputs and verify CLI results. |
 | 3 · Electronic component engine | Introduce a small set of documented behavioral models and typed inputs or outputs as needed. | Check units, valid ranges, boundary conditions and a known input/output trace. |
 | 4 · Visual circuit editor | Add an Avalonia workspace for placing, connecting and inspecting supported models. | Compare results from a small edited circuit with the same domain evaluation in a test. |
 | 5 · Embedded Systems Lab | Explore board I/O, pinouts, PWM, serial data and firmware tool integration. | Demonstrate a documented I/O example for an explicitly selected board or virtual profile. |
@@ -17,8 +17,6 @@ Phase 1 is the current scope. Each later phase requires explicit approval. The m
 
 Engineering Toolbox calculations can accompany the phases where they help explain an experiment. See the [lab mapping](robotics-lab.md) for topics that depend on more than one phase.
 
-## Recommended first increment of Phase 2
+## Phase 2 boundary
 
-Start with the smallest two-state operations, such as NOT, AND and OR, and exhaustive xUnit truth tables. Decide how to represent low and high and document whether unknown or disconnected inputs are excluded. Keep the initial evaluation deterministic. Defer network wiring, feedback, clocks, delays, continuous voltages, rendering and hardware integration until separately scoped.
-
-No Phase 2 code is included in the foundation.
+The [digital logic engine](digital-logic.md) accepts explicit LOW and HIGH values. It evaluates one gate independently of prior calls. Wires, multi-gate networks, feedback, clocks, propagation delays, continuous voltages, rendering and hardware integration remain outside this phase.

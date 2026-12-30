@@ -2,7 +2,7 @@
 
 ## Environment
 
-Use Git, a terminal and the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). An editor with C# support is useful. No additional workloads, GUI frameworks, device drivers or robotics tools are needed for Phase 1.
+Use Git, a terminal and the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). An editor with C# support is useful. No additional workloads, GUI frameworks, device drivers or robotics tools are needed for Phase 2.
 
 Run these commands in the repository root so that the CLI finds the solution and SDK policy.
 
@@ -25,6 +25,9 @@ dotnet test --no-build
 dotnet run --project src/Circuitry.CLI
 dotnet run --project src/Circuitry.CLI -- --help
 dotnet run --project src/Circuitry.CLI -- --version
+dotnet run --project src/Circuitry.CLI -- gates
+dotnet run --project src/Circuitry.CLI -- evaluate AND 1 0
+dotnet run --project src/Circuitry.CLI -- truth-table NOT
 ```
 
 Restore resolves NuGet packages and creates dependency information in `obj/`. Build compiles in dependency order. Test executes the existing test build. Rebuild after editing source before using `--no-build`, or run `dotnet test` to build and test together. A successful test run must discover and pass the expected tests.
@@ -43,6 +46,12 @@ git diff --check
 
 The format and Git checks are local review steps. Review new files separately because `git diff --check` skips untracked files. Test the error path with `dotnet run --project src/Circuitry.CLI -- --unknown`. Expect an error hint, no normal output and exit code `2`. Read `$LASTEXITCODE` in PowerShell or `$?` in Bash immediately afterwards.
 
+### Testing the digital logic engine
+
+- [GateTests](../tests/Circuitry.Core.Tests/DigitalLogic/GateTests.cs) supplies 28 independent reference rows to xUnit. Each row checks the direct result, table length, pin order, output and repeatability after other evaluations. Negative cases cover invalid gate values, null inputs, incorrect counts and invalid signals at each pin.
+- [SignalTests](../tests/Circuitry.Core.Tests/DigitalLogic/SignalTests.cs) checks the bit values, Boolean conversions and out-of-range values. [GateDefinitionTests](../tests/Circuitry.Core.Tests/DigitalLogic/GateDefinitionTests.cs) verifies metadata, pins and attempts to mutate public collections.
+- CI runs the compiled CLI through PowerShell on Windows and Linux. It checks the exit code, stdout and stderr independently, including casing, missing arguments and empty strings. It also tests a stable version with source revision metadata. Keep the expected output independent of the CLI formatter.
+
 ## File guide
 
 | File | Purpose |
@@ -56,6 +65,7 @@ The format and Git checks are local review steps. Review new files separately be
 | [.editorconfig](../.editorconfig) | Defines UTF-8, line endings, indentation, braces, namespaces and naming preferences for editors and formatters. |
 | [.gitignore](../.gitignore) | Excludes generated outputs, IDE state, test results and platform-specific files from normal Git status. |
 | [Core project](../src/Circuitry.Core/Circuitry.Core.csproj) and [ApplicationInfo.cs](../src/Circuitry.Core/ApplicationInfo.cs) | Build the shared class library with the project identity and version. The SDK supplies library defaults. |
+| [DigitalLogic](../src/Circuitry.Core/DigitalLogic) | Contains signals, gate types, definitions, evaluation and truth-table generation. Start with the [digital logic guide](digital-logic.md). |
 | [CLI project](../src/Circuitry.CLI/Circuitry.CLI.csproj) and [Program.cs](../src/Circuitry.CLI/Program.cs) | Select executable output, reference Core, interpret arguments and print results. |
 | [Test project](../tests/Circuitry.Core.Tests/Circuitry.Core.Tests.csproj) and [ApplicationInfoTests.cs](../tests/Circuitry.Core.Tests/ApplicationInfoTests.cs) | Reference Core and xUnit, build a test executable and check the metadata contract. |
 | [ci.yml](../.github/workflows/ci.yml) | Configures automated Release builds, unit tests and CLI checks for Windows and Linux. |

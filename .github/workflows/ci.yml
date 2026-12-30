@@ -79,14 +79,20 @@ jobs:
             'Circuitry'
             'Design. Connect. Simulate.'
             "Version: $version"
-            'Status: Phase 1 - Project foundation (in development)'
+            'Status: Phase 2 - Digital logic engine (in development)'
           ) -join "`n"
           $help = @(
-            'Usage: Circuitry.CLI [--help | --version]'
+            'Usage: Circuitry.CLI [command | --help | --version]'
             ''
             'With no arguments, show the project overview and development status.'
-            '  --help       Show this help.'
-            '  --version    Print the application version.'
+            '  gates                   List the supported gates.'
+            '  evaluate GATE A [B]     Evaluate one gate. Try evaluate XOR 1 0.'
+            '  truth-table GATE        Print all input combinations and outputs.'
+            '  --help                  Show this help.'
+            '  --version               Print the application version.'
+            ''
+            'Gate names ignore case. Commands and options are case-sensitive.'
+            'Use 0 (LOW) or 1 (HIGH). NOT and BUFFER take one input. Other gates take two.'
           ) -join "`n"
           Test-CircuitryCli -ExpectedOut "$overview`n"
           Test-CircuitryCli -Arguments @('--help') -ExpectedOut "$help`n"
@@ -96,9 +102,57 @@ jobs:
           foreach ($invalid in @(
             @('unknown'), @('--unknown'), @('--HELP'), @('--Version'),
             @('--help', 'extra'), @('--version', 'extra'), @('--version', '--version'),
-            @('--help', '--version'), @('--version', '--help'), @(''), @('--version', '')
+            @('--help', '--version'), @('--version', '--help'), @(''), @('--version', ''),
+            @('gates', 'extra'), @('GATES'), @('Evaluate', 'AND', '1', '0')
           )) {
             Test-CircuitryCli -Arguments $invalid -ExpectedExit 2 -ExpectedErr $hint
+          }
+
+          $listing = @(
+            'AND     HIGH when both inputs are HIGH.'
+            'OR      HIGH when at least one input is HIGH.'
+            'NOT     Inverts the input.'
+            'NAND    LOW only when both inputs are HIGH.'
+            'NOR     HIGH only when both inputs are LOW.'
+            'XOR     HIGH when the inputs differ.'
+            'XNOR    HIGH when the inputs match.'
+            'BUFFER  Copies the input unchanged.'
+          ) -join "`n"
+          Test-CircuitryCli -Arguments @('gates') -ExpectedOut "$listing`n"
+          Test-CircuitryCli -Arguments @('evaluate', 'AND', '1', '0') -ExpectedOut "AND: A=1, B=0 -> Y=0`n"
+          Test-CircuitryCli -Arguments @('evaluate', 'not', '1') -ExpectedOut "NOT: A=1 -> Y=0`n"
+          Test-CircuitryCli -Arguments @('evaluate', 'XoR', '1', '0') -ExpectedOut "XOR: A=1, B=0 -> Y=1`n"
+          Test-CircuitryCli -Arguments @('evaluate', 'BUFFER', '1') -ExpectedOut "BUFFER: A=1 -> Y=1`n"
+
+          $andTable = @('Truth table: AND', '', 'A  B  Y', '0  0  0', '0  1  0', '1  0  0', '1  1  1') -join "`n"
+          $notTable = @('Truth table: NOT', '', 'A  Y', '0  1', '1  0') -join "`n"
+          $xnorTable = @('Truth table: XNOR', '', 'A  B  Y', '0  0  1', '0  1  0', '1  0  0', '1  1  1') -join "`n"
+          Test-CircuitryCli -Arguments @('truth-table', 'AND') -ExpectedOut "$andTable`n"
+          Test-CircuitryCli -Arguments @('truth-table', 'NOT') -ExpectedOut "$notTable`n"
+          Test-CircuitryCli -Arguments @('truth-table', 'xNor') -ExpectedOut "$xnorTable`n"
+
+          function Test-InvalidGateCommand([string[]]$Arguments, [string]$Reason) {
+            Test-CircuitryCli -Arguments $Arguments -ExpectedExit 2 -ExpectedErr "$Reason Run with --help for usage.`n"
+          }
+
+          foreach ($command in @('evaluate', 'truth-table')) {
+            Test-InvalidGateCommand @($command) 'A gate name is required.'
+            Test-InvalidGateCommand @($command, '') 'A gate name is required.'
+            Test-InvalidGateCommand @($command, 'BAD') "Unknown gate. Use 'gates' to list supported names."
+            Test-InvalidGateCommand @($command, '0') "Unknown gate. Use 'gates' to list supported names."
+          }
+          Test-InvalidGateCommand @('evaluate', ' AND', '1', '0') "Unknown gate. Use 'gates' to list supported names."
+          Test-InvalidGateCommand @('truth-table', 'AND ') "Unknown gate. Use 'gates' to list supported names."
+          Test-InvalidGateCommand @('evaluate', 'NOT', '1 ') 'Input A must be 0 or 1.'
+          Test-InvalidGateCommand @('truth-table', '   ') 'A gate name is required.'
+          Test-InvalidGateCommand @('truth-table', 'OR', '1') 'truth-table takes only a gate name.'
+          Test-InvalidGateCommand @('evaluate', 'AND', '1') 'AND requires exactly two inputs.'
+          Test-InvalidGateCommand @('evaluate', 'AND', '0', '1', '1') 'AND requires exactly two inputs.'
+          Test-InvalidGateCommand @('evaluate', 'NOT') 'NOT requires exactly one input.'
+          Test-InvalidGateCommand @('evaluate', 'NOT', '0', '1') 'NOT requires exactly one input.'
+          foreach ($badSignal in @('', '2', '-1', 'true', 'HIGH', '01', ' 1')) {
+            Test-InvalidGateCommand @('evaluate', 'NOT', $badSignal) 'Input A must be 0 or 1.'
+            Test-InvalidGateCommand @('evaluate', 'AND', '0', $badSignal) 'Input B must be 0 or 1.'
           }
 
       - name: Test a stable version with source revision metadata

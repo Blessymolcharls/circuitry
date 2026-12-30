@@ -1,6 +1,6 @@
 # Architecture and simulation boundaries
 
-## Phase 1 decisions
+## Current dependencies
 
 Two projects consume one library. Each arrow denotes a compile-time project reference.
 
@@ -10,11 +10,22 @@ Circuitry.CLI ──────────┐
 Circuitry.Core.Tests ───┘
 ```
 
-- **Core owns identity.** [ApplicationInfo](../src/Circuitry.Core/ApplicationInfo.cs) exposes the name, tagline, status and version. The library reads no console input and has no UI, device or third-party dependency.
-- **The CLI owns presentation.** [Program.cs](../src/Circuitry.CLI/Program.cs) interprets the entire argument array, selects an output stream and returns an exit code. The few supported forms fit in one switch. A command framework would add a dependency without simplifying these cases.
-- **Tests consume the public API.** [Core tests](../tests/Circuitry.Core.Tests/ApplicationInfoTests.cs) check the library directly. The [workflow](../.github/workflows/ci.yml) also checks the compiled CLI as a separate process. This keeps the unit test project independent of the console application.
+- **Core owns the model.** [ApplicationInfo](../src/Circuitry.Core/ApplicationInfo.cs) exposes shared identity. [DigitalLogic](../src/Circuitry.Core/DigitalLogic) owns the two signal states, gate definitions, validation, evaluation and truth tables. Neither needs a console, UI framework, device or third-party package.
+- **The CLI owns presentation.** [Program.cs](../src/Circuitry.CLI/Program.cs) interprets arguments, displays pin names and results, selects an output stream and returns an exit code. It matches names from the Core catalog instead of parsing numeric enum values.
+- **Tests consume the public API.** [Digital logic tests](../tests/Circuitry.Core.Tests/DigitalLogic) and [application metadata tests](../tests/Circuitry.Core.Tests/ApplicationInfoTests.cs) call Core directly. The [workflow](../.github/workflows/ci.yml) checks the compiled CLI as a separate process. This keeps the unit test project independent of the console application.
 
 A single console project would mix shared metadata and terminal output. Keeping the small library separate gives a future desktop client a way to use the same identity. A separate project for every planned workspace would require maintaining empty assemblies. Introduce one when it has behavior, a clear consumer and a dependency boundary worth enforcing.
+
+### Single-gate evaluation
+
+All eight operations have the same shape. Each takes an ordered sequence of signals and returns one signal. A single switch expression makes the Boolean rules easy to compare. Separate subclasses would repeat the same pin, validation and evaluation contracts.
+
+1. A caller requests a definition by `GateType`. The catalog exposes immutable metadata. Pin counts come from the actual input and output lists. Its expressions are teaching text only.
+2. `LogicGates.Evaluate` checks the gate and input count, then converts every supplied signal to a Boolean before applying the selected operation. Even an invalid B paired with LOW on an AND gate must fail validation.
+3. `TruthTable.Generate` enumerates binary input patterns in ascending order and calls the same evaluator for each. Each returned row owns an immutable snapshot of the inputs. Reusing the internal work array cannot change earlier rows.
+4. The CLI renders those values as digits. Other consumers can use the typed values directly. See the [digital logic guide](digital-logic.md) for the public API and an example.
+
+The gate definitions describe pin names and directions. They have no instance identity, current value, coordinates or connections. A future circuit engine would need distinct gate instances, a mapping from output pins to input pins, and explicit policies for disconnected inputs, multiple drivers and cycles. An acyclic network could be evaluated in dependency order. Feedback and timing require separately defined semantics. None of those network behaviors are implemented here.
 
 ### How the version reaches the user
 
@@ -41,7 +52,7 @@ Keep `Circuitry.Core` small. Avoid moving unrelated domain types into it merely 
 
 ## What a model can establish
 
-These examples describe future engineering choices. Phase 1 performs no simulation.
+Phase 2 implements the single-gate portion of the digital logic row. The remaining domains illustrate future engineering choices.
 
 | Domain | Example question | Inputs and limits |
 | --- | --- | --- |

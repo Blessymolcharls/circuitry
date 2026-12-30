@@ -1,6 +1,6 @@
 # Robotics laboratory guide
 
-The 14 experiments below guide future work. Phase 1 only provides project information through the CLI. All lab features in this table are proposals. The technology column names candidate tools and interfaces for each exercise. It does not certify a board, sensor, driver, ROS distribution or simulator.
+The 14 experiments below guide future work. Phase 2 can evaluate a single gate on two logical states. For example, XOR can check whether two already-digitized readings differ. This assumes the readings are supplied by the learner. All lab features in this table are proposals. The technology column names candidate tools and interfaces for each exercise. It does not certify a board, sensor, driver, ROS distribution or simulator.
 
 | No. | Experiment | Proposed learning activity | Technologies to confirm | Limits and checks |
 | --- | --- | --- | --- | --- |

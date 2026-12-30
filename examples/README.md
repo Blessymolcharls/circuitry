@@ -1,6 +1,45 @@
-# Check the CLI from a script
+# Explore the CLI
 
-Run these examples from the repository root after `dotnet build`. They use only the Phase 1 CLI.
+Run these examples from the repository root after `dotnet build`. Everything after `--` goes to Circuitry.
+
+## Evaluate one gate
+
+```sh
+dotnet run --no-build --project src/Circuitry.CLI -- gates
+dotnet run --no-build --project src/Circuitry.CLI -- evaluate AND 1 0
+dotnet run --no-build --project src/Circuitry.CLI -- evaluate NOT 1
+dotnet run --no-build --project src/Circuitry.CLI -- evaluate XOR 1 0
+```
+
+The first command lists eight gates. The next three commands produce these lines in order.
+
+```text
+AND: A=1, B=0 -> Y=0
+NOT: A=1 -> Y=0
+XOR: A=1, B=0 -> Y=1
+```
+
+## Inspect every combination
+
+```sh
+dotnet run --no-build --project src/Circuitry.CLI -- truth-table AND
+dotnet run --no-build --project src/Circuitry.CLI -- truth-table NOT
+dotnet run --no-build --project src/Circuitry.CLI -- truth-table XNOR
+```
+
+Compare the `10` row in the AND table with the first evaluation above. The [digital logic guide](../docs/digital-logic.md) explains how the rows are ordered.
+
+## Check a rejected signal
+
+```sh
+dotnet run --no-build --project src/Circuitry.CLI -- evaluate AND 0 2
+```
+
+Expect no standard output, exit code `2` and the following line on standard error.
+
+```text
+Input B must be 0 or 1. Run with --help for usage.
+```
 
 ## Capture a version in PowerShell
 

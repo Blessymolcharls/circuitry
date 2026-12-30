@@ -10,11 +10,11 @@ Implement only the scope the user explicitly approves for the current phase.
 The roadmap and academic experiments below describe planned work. They do not
 authorize implementation or establish that a feature exists.
 
-Phase 1 (project foundation) includes the Core metadata library, a CLI with
-overview, help and version commands, xUnit tests, documentation and a CI
-workflow. The desktop UI, simulation and hardware integrations remain planned.
-Stop after the approved work and wait for explicit approval before starting
-any new phase.
+Phase 2 extends the Phase 1 foundation with eight two-state combinational
+gates, logical pin metadata and per-gate truth tables in Circuitry.Core.
+The CLI lists and evaluates gates and displays tables. Circuit networks,
+timing, a desktop UI and hardware integrations remain planned. Stop after
+the approved work and wait for explicit approval before starting any new phase.
 
 ## Project identity
 

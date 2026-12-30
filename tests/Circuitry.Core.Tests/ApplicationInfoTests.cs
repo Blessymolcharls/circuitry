@@ -15,7 +15,7 @@ public class ApplicationInfoTests
     [Fact]
     public void StatusIdentifiesTheCurrentDevelopmentPhase()
     {
-        Assert.StartsWith("Phase 1 - Project foundation", ApplicationInfo.Status);
+        Assert.StartsWith("Phase 2 - Digital logic engine", ApplicationInfo.Status);
         Assert.Contains("in development", ApplicationInfo.Status);
     }
 
