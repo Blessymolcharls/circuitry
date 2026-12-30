@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Circuitry.Core/Circuitry.Core.csproj" />
+    <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.4" />
+    <!-- Capture the configured version before the SDK adds source revision metadata. -->
+    <AssemblyMetadata Include="ExpectedVersion" Value="$(Version)" />
+  </ItemGroup>
+</Project>

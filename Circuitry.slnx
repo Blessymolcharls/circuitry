@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Circuitry.CLI/Circuitry.CLI.csproj" />
+    <Project Path="src/Circuitry.Core/Circuitry.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Circuitry.Core.Tests/Circuitry.Core.Tests.csproj" />
+  </Folder>
+</Solution>

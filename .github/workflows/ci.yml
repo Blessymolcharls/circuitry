@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build
+
+      - name: Check CLI output and exit codes
+        shell: pwsh
+        run: |
+          $cli = 'src/Circuitry.CLI/bin/Release/net10.0/Circuitry.CLI.dll'
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+
+          function Test-CircuitryCli {
+            param(
+              [string[]]$Arguments = @(),
+              [int]$ExpectedExit = 0,
+              [string]$ExpectedOut = '',
+              [string]$ExpectedErr = ''
+            )
+
+            # ArgumentList preserves an empty string as a distinct argument on both runners.
+            $start = [Diagnostics.ProcessStartInfo]::new('dotnet')
+            $start.UseShellExecute = $false
+            $start.RedirectStandardOutput = $true
+            $start.RedirectStandardError = $true
+            $start.ArgumentList.Add($cli)
+            foreach ($argument in $Arguments) { $start.ArgumentList.Add($argument) }
+
+            $process = [Diagnostics.Process]::Start($start)
+            try {
+              $stdout = $process.StandardOutput.ReadToEndAsync()
+              $stderr = $process.StandardError.ReadToEndAsync()
+              $process.WaitForExit()
+              $code = $process.ExitCode
+              $out = $stdout.Result.Replace("`r`n", "`n")
+              $err = $stderr.Result.Replace("`r`n", "`n")
+            } finally {
+              $process.Dispose()
+            }
+
+            $label = ConvertTo-Json -InputObject $Arguments -Compress
+            if ($code -ne $ExpectedExit) { throw "$label exit $code, expected $ExpectedExit" }
+            if ($out -cne $ExpectedOut) { throw "$label stdout was [$out], expected [$ExpectedOut]" }
+            if ($err -cne $ExpectedErr) { throw "$label stderr was [$err], expected [$ExpectedErr]" }
+            Write-Host "Passed $label"
+          }
+
+          $overview = @(
+            'Circuitry'
+            'Design. Connect. Simulate.'
+            "Version: $version"
+            'Status: Phase 1 - Project foundation (in development)'
+          ) -join "`n"
+          $help = @(
+            'Usage: Circuitry.CLI [--help | --version]'
+            ''
+            'With no arguments, show the project overview and development status.'
+            '  --help       Show this help.'
+            '  --version    Print the application version.'
+          ) -join "`n"
+          Test-CircuitryCli -ExpectedOut "$overview`n"
+          Test-CircuitryCli -Arguments @('--help') -ExpectedOut "$help`n"
+          Test-CircuitryCli -Arguments @('--version') -ExpectedOut "$version`n"
+
+          $hint = "Unsupported command or arguments. Run with --help for usage.`n"
+          foreach ($invalid in @(
+            @('unknown'), @('--unknown'), @('--HELP'), @('--Version'),
+            @('--help', 'extra'), @('--version', 'extra'), @('--version', '--version'),
+            @('--help', '--version'), @('--version', '--help'), @(''), @('--version', '')
+          )) {
+            Test-CircuitryCli -Arguments $invalid -ExpectedExit 2 -ExpectedErr $hint
+          }
+
+      - name: Test a stable version with source revision metadata
+        run: dotnet test --configuration Debug --no-restore -p:Version=1.2.3 -p:SourceRevisionId=abc123

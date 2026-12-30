@@ -1,0 +1,25 @@
+# .NET build and test output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+*.binlog
+*.nupkg
+*.snupkg
+
+# Local IDE settings
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.iml
+*.DotSettings.user
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
